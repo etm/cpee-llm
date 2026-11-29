@@ -33,12 +33,12 @@ module CPEE
 
       def response
         llms = @a[0]
-        input_cpee  = @p.shift.value.read
-        user_input  = @p.shift.value.read
-        myllm       = @p.shift.value.read
-        prompt_type = @p.shift.value.read if @p[0]&.name == 'prompt_type'
-        endpoints   = @p.shift.value.read if @p[0]&.name == 'endpoints'
-        temperature = @p.shift.value.read if @p[0]&.name == 'temperature'
+        input_cpee  = @p.shift.value.read.force_encoding('UTF-8').scrub
+        user_input  = @p.shift.value.read.force_encoding('UTF-8').scrub
+        myllm       = @p.shift.value.read.force_encoding('UTF-8').scrub
+        prompt_type = @p.shift.value.read.force_encoding('UTF-8').scrub if @p[0]&.name == 'prompt_type'
+        endpoints   = @p.shift.value.read.force_encoding('UTF-8').scrub if @p[0]&.name == 'endpoints'
+        temperature = @p.shift.value.read.force_encoding('UTF-8').scrub if @p[0]&.name == 'temperature'
 
         doc = XML::Smart.string(input_cpee)
         begin
@@ -75,9 +75,9 @@ module CPEE
 
       def response
         llms = @a[0]
-        input_cpee  = @p.shift.value.read
+        input_cpee  = @p.shift.value.read.force_encoding('UTF-8').scrub
         begin
-          input_cpee = @p[0].value.read
+          input_cpee = @p[0].value.read.force_encoding('UTF-8').scrub
           myllm = @p[1].value
           doc = XML::Smart.string(input_cpee)
         rescue Exception => e
@@ -114,11 +114,11 @@ module CPEE
         llms = @a[0]
         #get parameters
         begin
-          myllm         = @p.shift.value.read
-          user_input    = @p.shift.value.read
-          system_prompt = @p.shift.value.read
-          format        = @p.shift.value.read
-          temperature   = @p.shift.value.read if @p[0]&.name == 'temperature'
+          myllm         = @p.shift.value.read.force_encoding('UTF-8').scrub
+          user_input    = @p.shift.value.read.force_encoding('UTF-8').scrub
+          system_prompt = @p.shift.value.read.force_encoding('UTF-8').scrub
+          format        = @p.shift.value.read.force_encoding('UTF-8').scrub
+          temperature   = @p.shift.value.read.force_encoding('UTF-8').scrub if @p[0]&.name == 'temperature'
           documents     = []
           documents << @p.shift while @p[0]&.name == 'document'
         rescue Exception => e
@@ -146,9 +146,9 @@ module CPEE
 
         #get parameters
         begin
-          input_cpee = @p[0].value().read()
-          user_input = @p[1].value().read()
-          myllm = @p[2].value().read()
+          input_cpee = @p[0].value.read.force_encoding('UTF-8').scrub
+          user_input = @p[1].value.read.force_encoding('UTF-8').scrub
+          myllm = @p[2].value.read.force_encoding('UTF-8').scrub
           doc = XML::Smart.string(input_cpee)
         rescue Exception => e
           @status = 400
@@ -188,8 +188,8 @@ module CPEE
 
         #get parameters
         begin
-          input_cpee = @p[0].value().read()
-          myllm = @p[1].value().read()
+          input_cpee = @p[0].value.read.force_encoding('UTF-8').scrub
+          myllm = @p[1].value.read.force_encoding('UTF-8').scrub
           doc = XML::Smart.string(input_cpee)
         rescue Exception => e
           @status = 400
@@ -214,8 +214,8 @@ module CPEE
         llms = @a[0]
         plugins = @a[1]
 
-        input_cpee = @p[0].value.read
-        myllm = @p[1].value.read
+        input_cpee = @p[0].value.read.force_encoding('UTF-8').scrub
+        myllm = @p[1].value.read.force_encoding('UTF-8').scrub
 
         begin
           response = guess_intent(myllm,input_cpee,plugins,llms)
