@@ -48,7 +48,9 @@ module CPEE
         doc = XML::Smart.string(data_content)
         doc.register_namespace 'd', 'http://relaxng.org/ns/structure/1.0'
         data_info = doc.find("/d:element/*").map{|e| e.dump }.join("\n")
-        return data_info
+        data_info
+      rescue Exception
+        ''
       end
 
       def get_demo_endpoints()
