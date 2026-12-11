@@ -19,6 +19,9 @@ require 'json'
 require 'cpee/transformation/transformer'
 require 'cpee/transformation/cpee'
 require 'cpee/transformation/mermaid'
+require 'cpee/transformation/text-bf'
+require 'cpee/transformation/text-df-PO-reduced'
+require 'cpee/transformation/text-df-PO-extended'
 
 module CPEE
 
@@ -28,12 +31,15 @@ module CPEE
 
       include RubyLLM_Requests
 
-      def cpee_to_mermaid(cpee) #{{{
+      def cpee_to_target(cpee,target) #{{{
         model = CPEE::Transformation::Source::CPEE.new(cpee)
         trans = CPEE::Transformation::Transformer.new(model)
         traces = trans.build_traces
         tree = trans.build_tree(false)
-        trans.generate_model(CPEE::Transformation::Target::Mermaid)
+        trans.generate_model(target)
+      end #}}}
+      def cpee_to_mermaid(cpee) #{{{
+        cpee_to_target(cpee,CPEE::Transformation::Target::Mermaid)
       end #}}}
       def mermaid_to_cpee(mermaid) #{{{
         model = CPEE::Transformation::Source::Mermaid.new(mermaid)

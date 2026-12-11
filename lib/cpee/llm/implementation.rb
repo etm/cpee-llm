@@ -75,35 +75,43 @@ module CPEE
 
       def response
         llms = @a[0]
-        input_cpee  = @p.shift.value.read.force_encoding('UTF-8').scrub
         begin
           input_cpee = @p[0].value.read.force_encoding('UTF-8').scrub
-          myllm = @p[1].value
+          myllm = @p[1].value.respond_to?(:read) ? @p[1].value.read : @p[1].value
           doc = XML::Smart.string(input_cpee)
         rescue Exception => e
           @status = 400
-          return Riddl::Parameter::Complex.new('llm_out','application/json',{:error => e}.to_json())
+          return Riddl::Parameter::Complex.new('text_out','application/json',{:error => e.message}.to_json())
         end
 
         if doc.root.empty?
-          @status = 400
-          return Riddl::Parameter::Complex.new('text_out','application/json',{:error => e}.to_json())
-        else
-          begin
-            llm_response = generate_text(myllm,doc,llms)
-          rescue LLMError => e
-            @status = e.http_response
-            return Riddl::Parameter::Complex.new('text_out','application/json',{:error => e.message}.to_json())
-          end
-        end
-        begin
-          output_cpee = mermaid_to_cpee(llm_response)
-        rescue Exception => e
-          @status = 500
-          return Riddl::Parameter::Complex.new('text_out','application/json',{:error => e}.to_json())
+          return Riddl::Parameter::Complex.new('text_out','application/json',{:input_cpee => input_cpee, :input_intermediate => '', :output_text => '', :status => 'Success'}.to_json())
         end
 
-        return(Riddl::Parameter::Complex.new("text_out","application/json",{:input_cpee => input_cpee, :input_intermediate => doc.root.empty? ? '' : cpee_to_mermaid(doc.to_s), :output_text => llm_response, :status => 'Success'}.to_json()))
+        begin
+          llm_response = generate_text(myllm,doc,llms)
+        rescue LLMError => e
+          @status = e.http_response
+          return Riddl::Parameter::Complex.new('text_out','application/json',{:error => e.message}.to_json())
+        end
+
+        return(Riddl::Parameter::Complex.new("text_out","application/json",{:input_cpee => input_cpee, :input_intermediate => cpee_to_mermaid(doc.to_s), :output_text => llm_response, :status => 'Success'}.to_json()))
+      end
+    end #}}}
+
+    class CreateTransformedText < Riddl::Implementation #{{{
+      include Functions
+
+      def response
+        target = @a[0]
+        input_cpee = @p[0].value.read.force_encoding('UTF-8').scrub
+        begin
+          output_text = cpee_to_target(input_cpee,target)
+        rescue Exception => e
+          @status = 400
+          return Riddl::Parameter::Complex.new('text_out','application/json',{:error => e.message}.to_json())
+        end
+        Riddl::Parameter::Complex.new('text_out','application/json',{:input_cpee => input_cpee, :output_text => output_text, :status => 'Success'}.to_json())
       end
     end #}}}
 
@@ -247,6 +255,18 @@ module CPEE
           on resource 'text' do
             on resource 'llm' do
               run CreateText, opts[:llms] if post 'text_in'
+            end
+            on resource 'mermaid' do
+              run CreateTransformedText, CPEE::Transformation::Target::Mermaid if post 'transform_in'
+            end
+            on resource 'bf' do
+              run CreateTransformedText, CPEE::Transformation::Target::Text_bf if post 'transform_in'
+            end
+            on resource 'por' do
+              run CreateTransformedText, CPEE::Transformation::Target::Text_df_PO_reduced if post 'transform_in'
+            end
+            on resource 'poe' do
+              run CreateTransformedText, CPEE::Transformation::Target::Text_df_PO_extended if post 'transform_in'
             end
           end
 

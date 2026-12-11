@@ -70,6 +70,10 @@
     <parameter name="output_text" mimetype="application/json"/>
   </message>
 
+  <message name="transform_in">
+    <parameter name="rpst_xml" mimetype="*/xml"/>
+  </message>
+
   <message name="generic_in">
     <parameter name="llm" mimetype="text/plain"/>
     <parameter name="user_input" mimetype="text/plain"/>
@@ -111,6 +115,18 @@
     <resource relative="text">
       <resource relative="llm">
         <post in="text_in" out="text_out"/>
+      </resource>
+      <resource relative="mermaid">
+        <post in="transform_in" out="text_out"/>
+      </resource>
+      <resource relative="bf">
+        <post in="transform_in" out="text_out"/>
+      </resource>
+      <resource relative="por">
+        <post in="transform_in" out="text_out"/>
+      </resource>
+      <resource relative="poe">
+        <post in="transform_in" out="text_out"/>
       </resource>
     </resource>
 
