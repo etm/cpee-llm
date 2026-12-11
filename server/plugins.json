@@ -47,5 +47,49 @@
     ],
     "output_template": "%%%",
     "output": "chat"
+  },
+  {
+    "id": 6,
+    "priority": 2,
+    "url": "https://echo.bpm.in.tum.de/services/llm/modeltext/poe/",
+    "description": "Use when the user wants the whole current process model written out as text in the chat (e.g. 'describe the model', 'show the process as text', 'give me a textual description of the process'), and does not ask for a specific format. Produces a step by step description of the complete model and outputs it to chat. Do NOT use for questions about single aspects of the model (use plugin id 5), nor when the user explicitly asks for a list, for Mermaid or for a fluent/natural/plain language description (use plugin id 7, 8 or 9).",
+    "required_input": [
+      "model"
+    ],
+    "output_template": "%%%",
+    "output": "chat"
+  },
+  {
+    "id": 7,
+    "priority": 2,
+    "url": "https://echo.bpm.in.tum.de/services/llm/modeltext/bf/",
+    "description": "Use when the user wants the whole current process model written out in the chat as a list, outline or enumeration of its elements (e.g. 'list the elements of the model', 'show the process as an outline'). Outputs the list to chat.",
+    "required_input": [
+      "model"
+    ],
+    "output_template": "%%%",
+    "output": "chat"
+  },
+  {
+    "id": 8,
+    "priority": 2,
+    "url": "https://echo.bpm.in.tum.de/services/llm/modeltext/mermaid/",
+    "description": "Use when the user explicitly wants the current process model as Mermaid (e.g. 'show the model as mermaid', 'export the process to mermaid'). Outputs the Mermaid code to chat.",
+    "required_input": [
+      "model"
+    ],
+    "output_template": "%%%",
+    "output": "chat"
+  },
+  {
+    "id": 9,
+    "priority": 2,
+    "url": "https://echo.bpm.in.tum.de/services/llm/modeltext/llm/",
+    "description": "Use when the user wants the whole current process model described in fluent, natural or plain language, e.g. for non-experts (e.g. 'explain the process in plain words', 'write a natural description of the model'). Outputs the description to chat.",
+    "required_input": [
+      "model"
+    ],
+    "output_template": "%%%",
+    "output": "chat"
   }
 ]
